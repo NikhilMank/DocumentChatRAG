@@ -7,7 +7,7 @@ A web application that lets users upload PDF documents and chat with them using 
 - **Backend**: FastAPI + LangChain
 - **Frontend**: Streamlit
 - **Vector DB**: ChromaDB (persistent, file-based)
-- **Embeddings**: `all-MiniLM-L6-v2` (384-dimensional) via sentence-transformers
+- **Embeddings**: `text-embedding-3-small` (1536-dimensional) via OpenAI
 - **Re-ranker**: `cross-encoder/ms-marco-MiniLM-L-6-v2` via HuggingFace CrossEncoder
 - **LLM**: OpenAI GPT (configurable via `gpt-4o-mini`, `gpt-4o`, etc.)
 - **Evaluation**: RAGAS (Faithfulness, AnswerRelevancy, ContextPrecision, ContextRecall)
@@ -15,7 +15,7 @@ A web application that lets users upload PDF documents and chat with them using 
 ## Data Flow
 
 ```
-PDF Upload → PyPDFLoader → RecursiveCharacterTextSplitter → HuggingFace Embeddings → ChromaDB
+PDF Upload → PyPDFLoader → RecursiveCharacterTextSplitter → OpenAI Embeddings → ChromaDB
 User Question → ChromaDB Similarity Search (top-k × 2) → Cross-Encoder Re-ranking (top-k) → LLM → Streamed Answer + Sources
 Test Run → (retrieve → answer) × 5 questions → RAGAS Evaluation → 4 metrics per question
 ```
@@ -73,6 +73,7 @@ Visit http://localhost:8501
 | `OPENAI_API_KEY` | — | OpenAI API key (required) |
 | `OPENAI_BASE_URL` | — | Custom OpenAI-compatible endpoint |
 | `LLM_MODEL` | `gpt-4o-mini` | OpenAI model name |
+| `EMBED_MODEL` | `text-embedding-3-small` | OpenAI embedding model |
 
 ## Usage
 
@@ -104,7 +105,7 @@ Each service is a separate Docker image. Set build settings per platform:
 | Build context | `/` |
 | Dockerfile | `backend/Dockerfile` |
 | Port | `8000` |
-| Env vars | `OPENAI_API_KEY`, `LLM_MODEL` (optional) |
+| Env vars | `OPENAI_API_KEY`, `LLM_MODEL` (optional), `EMBED_MODEL` (optional) |
 
 **Frontend service:**
 | Field | Value |
