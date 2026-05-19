@@ -6,7 +6,6 @@ langchain
 langchain-community
 langchain-openai
 langchain-chroma
-langchain-huggingface
 chromadb
 pydantic
 pydantic-settings

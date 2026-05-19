@@ -15,9 +15,8 @@ from openai import OpenAI as _OpenAI
 
 from langchain_community.document_loaders import PyPDFLoader
 from langchain_text_splitters import RecursiveCharacterTextSplitter
-from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_openai import ChatOpenAI, OpenAIEmbeddings
 from langchain_chroma import Chroma
-from langchain_openai import ChatOpenAI
 from langchain_community.cross_encoders import HuggingFaceCrossEncoder
 from langchain_core.documents import Document as LCDocument
 
@@ -30,7 +29,7 @@ from datasets import Dataset
 
 CHROMA_DIR = "./chroma_db"
 UPLOAD_DIR = "./uploads"
-EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+EMBED_MODEL = os.getenv("EMBED_MODEL", "text-embedding-3-small")
 RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
 CHUNK_SIZE = 1000
 CHUNK_OVERLAP = 200
@@ -42,7 +41,12 @@ TOP_K = 5
 os.makedirs(CHROMA_DIR, exist_ok=True)
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
-embeddings = HuggingFaceEmbeddings(model_name=EMBED_MODEL)
+embed_kwargs = {"model": EMBED_MODEL}
+if OPENAI_API_KEY:
+    embed_kwargs["openai_api_key"] = OPENAI_API_KEY
+if OPENAI_BASE_URL:
+    embed_kwargs["openai_api_base"] = OPENAI_BASE_URL
+embeddings = OpenAIEmbeddings(**embed_kwargs)
 reranker = HuggingFaceCrossEncoder(model_name=RERANK_MODEL)
 
 vectorstore = Chroma(
