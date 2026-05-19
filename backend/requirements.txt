@@ -1,0 +1,15 @@
+fastapi
+uvicorn[standard]
+python-multipart
+sentence-transformers
+langchain
+langchain-community
+langchain-openai
+langchain-chroma
+langchain-huggingface
+chromadb
+pydantic
+pydantic-settings
+pypdf
+ragas
+datasets
