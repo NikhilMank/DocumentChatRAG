@@ -24,7 +24,7 @@ from langchain_core.documents import Document as LCDocument
 from ragas import evaluate as ragas_evaluate
 from ragas.metrics import faithfulness, answer_relevancy, context_precision, context_recall
 from ragas.llms import llm_factory
-from ragas.embeddings import HuggingFaceEmbeddings as RagasHuggingFaceEmbeddings
+from ragas.embeddings import LangchainEmbeddingsWrapper
 from datasets import Dataset
 
 CHROMA_DIR = "./chroma_db"
@@ -75,7 +75,7 @@ if OPENAI_BASE_URL:
     ragas_client_kwargs["base_url"] = OPENAI_BASE_URL
 _ragas_client = _OpenAI(**ragas_client_kwargs)
 ragas_llm = llm_factory(LLM_MODEL, client=_ragas_client)
-ragas_embeddings = RagasHuggingFaceEmbeddings(model=EMBED_MODEL)
+ragas_embeddings = LangchainEmbeddingsWrapper(embeddings)
 
 faithfulness.llm = ragas_llm
 answer_relevancy.llm = ragas_llm
